@@ -1,4 +1,4 @@
-namespace Hating_Kapatid.Models
+namespace HatingKapatid.Models
 {
     public class ErrorViewModel
     {
