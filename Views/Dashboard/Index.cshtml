@@ -1,0 +1,593 @@
+﻿@{
+    ViewData["Title"] = "Hating Kapatid";
+}
+
+<!-- ==================== 1. AUTH SCREEN (LOGIN / REGISTER) ==================== -->
+<div id="authScreen" class="auth-split">
+    <section class="auth-hero">
+        <div class="brand-logo" style="padding: 0;">
+            <img class="brand-icon" src="~/images/hating-kapatid-logo.webp" asp-append-version="true" width="52" height="46" alt="" />
+            <span>Hating Kapatid</span>
+        </div>
+        <h1>Hating Kapatid: A Chore Scheduling and Monitoring System for Shared Living Spaces</h1>
+        <p style="color: var(--text-muted); max-width: 480px;">
+            Hati-hati sa gawain, walang maaalipin
+        </p>
+        <div class="feature-list">
+            <div class="feature-item">
+                <div class="feature-icon">&#x21BB;</div>
+                <div>
+                    <strong>Automatic Rotational Schedules</strong>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Repetitive tasks automatically rotate among dormmates every cycle.</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">&#128247;</div>
+                <div>
+                    <strong>Majority Photo Proof Verification</strong>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Upload or snap a photo — task timers stop only when a majority of dormmates approve.</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">&#128276;</div>
+                <div>
+                    <strong>Shared Dorm Sync &amp; Alerts</strong>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Changes sync across dormmates in the same dorm unit and dorm number.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-form-side">
+        <!-- Login Card -->
+        <div id="loginBox" class="login-card">
+            <h2 style="text-align: center; font-size: 1.65rem; margin-bottom: 0.35rem;">Welcome Back</h2>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+                Sign in with your registered account
+            </p>
+            <div id="loginAlert" class="auth-alert hidden"></div>
+            <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" class="form-control" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter your registered email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" class="form-control" autocomplete="off" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 0.75rem;">Sign In &rarr;</button>
+            </form>
+            <button type="button" class="btn-outline" onclick="resetPasswordFlow()">Forgot password?</button>
+            <p style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
+                Don't have an account?
+                <a href="#" onclick="toggleAuthMode('register', event)" style="color: var(--primary); font-weight: 600; text-decoration: none;">Register</a>
+            </p>
+        </div>
+
+        <!-- Register Card -->
+        <div id="registerBox" class="login-card hidden">
+            <h2 style="text-align: center; font-size: 1.6rem; margin-bottom: 0.35rem;">Create an Account</h2>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+                Step 1 of 2: Set up your dormmate profile
+            </p>
+            <div id="registerAlert" class="auth-alert hidden"></div>
+            <form onsubmit="handleRegister(event)" autocomplete="off">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" class="form-control" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label>Nickname <span style="color: var(--danger-text);">*</span></label>
+                    <input type="text" id="regNickname" class="form-control" placeholder="Unique nickname (add numbers or special chars if taken)" required>
+                    <small style="color: var(--text-muted); font-size: 0.76rem; display: block; margin-top: 0.25rem;">Must be unique across all accounts (e.g., Alex_01, Sam!).</small>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="regEmail" class="form-control" autocomplete="off" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" class="form-control" autocomplete="new-password" placeholder="Create password" required>
+                    <small>At least 8 characters, uppercase, lowercase, number and special character.</small>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 0.75rem;">Create Account &amp; Continue &rarr;</button>
+            </form>
+            <p style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
+                Already have an account?
+                <a href="#" onclick="toggleAuthMode('login', event)" style="color: var(--primary); font-weight: 600; text-decoration: none;">Sign In</a>
+            </p>
+        </div>
+    </section>
+</div>
+
+<!-- ==================== 2. ONBOARDING SCREEN (CREATE OR JOIN) ==================== -->
+<div id="onboardingScreen" class="hidden">
+    <header class="topbar">
+        <div class="brand-logo" style="padding: 0;">
+            <img class="brand-icon" src="~/images/hating-kapatid-logo.webp" asp-append-version="true" width="52" height="46" alt="" />
+            <span>Hating Kapatid</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <strong id="onboardUserLabel"></strong>
+            <button class="btn-outline" onclick="logout()">Sign Out</button>
+        </div>
+    </header>
+
+    <main style="max-width: 960px; margin: 3rem auto; padding: 0 1.5rem;">
+        <div style="text-align: center; margin-bottom: 2.5rem;">
+            <span class="badge badge-info" style="margin-bottom: 0.75rem;">Step 2: Connect to a Dorm</span>
+            <h1 style="font-size: 2rem; font-weight: 800;">Welcome to Hating Kapatid, <span id="onboardFirstName"></span>!</h1>
+            <p style="color: var(--text-muted); margin-top: 0.4rem;">
+                Create a dorm or join your dormmates' existing dorm using its invite code.
+            </p>
+        </div>
+
+        <div class="grid-equal">
+            <div class="card" style="border: 2px solid var(--primary);">
+                <h2 style="font-size: 1.35rem; margin-bottom: 0.4rem;">Create a New Dorm</h2>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">
+                    As the creator, you become the Dorm Admin and participate in rotational chores.
+                </p>
+                <div id="createDormAlert" class="auth-alert hidden" role="alert"></div>
+                <form onsubmit="enterDashboard(event, 'Admin')">
+                    <div class="form-group">
+                        <label>Dormitory / Unit Name</label>
+                        <input id="hallInput" class="form-control" placeholder="e.g., Acacia Hall / Unit 4B" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Dorm Number</label>
+                        <input id="roomInput" class="form-control" placeholder="e.g., Dorm 304" required>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; padding: 0.75rem;">Create Dorm &rarr;</button>
+                </form>
+            </div>
+
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h2 style="font-size: 1.35rem; margin-bottom: 0.4rem;">Join with dorm code?</h2>
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">
+                        Enter the unique Dorm Invite Code shared by your Dorm Admin to sync with your dormmates.
+                    </p>
+                    <div id="joinDormAlert" class="auth-alert hidden"></div>
+                    <form id="joinDormForm" onsubmit="enterDashboard(event, 'Dormmate')">
+                        <div class="form-group">
+                            <label>Dorm Invite Code <span style="color: var(--danger-text);">*</span></label>
+                            <input id="inviteCodeInput" class="form-control" placeholder="e.g., HK-3041" style="text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Your Bed / Bunk Assignment <span style="color: var(--danger-text);">*</span></label>
+                            <input id="bedInput" class="form-control" placeholder="e.g., Bed 2" required>
+                        </div>
+                    </form>
+                </div>
+                <button type="submit" form="joinDormForm" class="btn-outline" style="width: 100%; padding: 0.75rem; border-color: var(--primary); color: var(--primary);">
+                    Join Dorm &rarr;
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ==================== 3. MAIN APPLICATION SHELL ==================== -->
+<div id="mainApp" class="app-wrapper hidden">
+    <aside class="sidebar">
+        <a href="#" onclick="switchPage('dashboard')" class="brand-logo">
+            <img class="brand-icon" src="~/images/hating-kapatid-logo.webp" asp-append-version="true" width="52" height="46" alt="" />
+            <span>Hating Kapatid</span>
+        </a>
+
+        <ul class="nav-menu">
+            <li><button class="nav-link active" data-page="dashboard" onclick="switchPage('dashboard')"><span>Dashboard</span></button></li>
+            <li><button class="nav-link" data-page="mytasks" onclick="switchPage('mytasks')"><span>My Dorm Tasks</span><span class="nav-badge" id="myTaskBadge">0</span></button></li>
+            <li><button class="nav-link" data-page="schedule" onclick="switchPage('schedule')"><span>Rotational Schedule</span></button></li>
+            <li><button class="nav-link" data-page="chores" onclick="switchPage('chores')"><span>Dorm Chores List</span></button></li>
+            <li><button class="nav-link" data-page="verify" onclick="switchPage('verify')"><span>Task Verification</span><span class="nav-badge" id="verifyBadge">0</span></button></li>
+            <li><button class="nav-link" data-page="members" onclick="switchPage('members')"><span>Dormmates &amp; Beds</span></button></li>
+            <li><button class="nav-link" data-page="history" onclick="switchPage('history')"><span>Task History &amp; Rotations</span></button></li>
+            <li><button class="nav-link" data-page="settings" onclick="switchPage('settings')"><span>Dorm Settings</span></button></li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()"><span>&#x21AA;</span> Log Out</button>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                <div class="dorm-pill" id="headerRoomTitle">Dorm</div>
+                <span class="sync-badge" id="syncStatusBadge">&#x2713; Dorm Synced</span>
+            </div>
+            <div class="topbar-right">
+                <span class="cycle-badge" id="headerCycleLabel">&#x21BB; Rotation: Cycle 1 of 1</span>
+
+                <button class="notif-btn" id="notifBellBtn" onclick="toggleNotif(event)" aria-label="Notifications">
+                    &#128276;
+                    <span class="notif-count" id="notifCount">0</span>
+                </button>
+
+                <div class="notif-dropdown" id="notifDropdown" onclick="event.stopPropagation()">
+                    <div class="notif-header">
+                        <span>Notifications (<span id="notifHeaderCount">0</span> Unread)</span>
+                        <a href="#" onclick="markAllRead(event)" style="color: var(--primary); text-decoration: none; font-size: 0.8rem;">Mark all as read</a>
+                    </div>
+                    <div id="notifList">
+                        <div class="notif-item" style="color: var(--text-muted); text-align: center;">No notifications yet.</div>
+                    </div>
+                </div>
+
+                <div style="font-size: 0.875rem;">
+                    <strong id="headerUserName"></strong>
+                    <div style="color: var(--text-muted); font-size: 0.75rem;" id="headerUserRole"></div>
+                </div>
+            </div>
+        </header>
+
+        <div id="alarmBanner" class="alarm-banner hidden">
+            <span id="alarmBannerText">&#128276; Urgent Chore Bell Ringing!</span>
+            <button type="button" class="btn-danger-outline" style="padding: 0.25rem 0.65rem; font-size: 0.76rem;" onclick="silenceAlarmTemporarily()">Mute Bell (1 min)</button>
+        </div>
+
+        <main class="page-content">
+            <!-- PAGE: DASHBOARD -->
+            <section id="page-dashboard">
+                <div class="page-header">
+                    <div>
+                        <h1 id="dashHeaderTitle">Dorm Chore Dashboard</h1>
+                        <p id="dashHeaderSub">Automatic weekly rotational chores.</p>
+                    </div>
+                    <button class="btn-primary" onclick="switchPage('createchore')">+ Add Dorm Chore</button>
+                </div>
+
+                <div class="grid-4">
+                    <div class="card">
+                        <div class="stat-label">This Week's Completion</div>
+                        <div class="stat-value" id="dashCompletionRate">0% Done</div>
+                        <div class="stat-sub" id="dashCompletionSub">0 / 0 chores majority-approved</div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Current Rotational Phase</div>
+                        <div class="stat-value" style="font-size: 1.25rem;" id="dashCycleTitle">Cycle 1 of 1</div>
+                        <div class="stat-sub"><span class="badge badge-success">Auto-Rotate Active</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">My Pending Duties</div>
+                        <div class="stat-value" id="dashPendingCount">0 Chores</div>
+                        <div class="stat-sub" id="dashPendingSub">No active chores assigned</div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Majority Approval Rule</div>
+                        <div class="stat-value" id="dashMajorityRule">1 / 1 Vote</div>
+                        <div class="stat-sub" id="dashSwapSequence">Timer runs until majority approves</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem;">Rotational Chores &amp; Live Deadline Timers</h3>
+                        <table class="data-table">
+                            <thead><tr><th>Chore</th><th>Assigned Dormer</th><th>Deadline</th><th>Timer</th><th>Status</th></tr></thead>
+                            <tbody id="dashboardChoreTable"></tbody>
+                        </table>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                        <div class="card">
+                            <h3 style="margin-bottom: 0.75rem;">Rotation Sequence</h3>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">All dormmates in this unit share live tasks, timers, and notifications.</p>
+                            <div id="rotationSequenceBadges" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+                        </div>
+
+                        <div class="card">
+                            <h3 style="margin-bottom: 0.5rem;">Majority Verification Queue</h3>
+                            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">
+                                Task timers keep running even after photo submission until a majority of dormmates vote to approve.
+                            </p>
+                            <button class="btn-primary" style="width: 100%;" onclick="switchPage('verify')">Vote on Evidence &rarr;</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE: MY DORM TASKS -->
+            <section id="page-mytasks" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h1>My Dorm Tasks</h1>
+                        <p>Upload a photo or take a picture directly upon task completion. All dormmates will be notified to vote.</p>
+                    </div>
+                    <button class="btn-primary" onclick="switchPage('createchore')">+ Add Dorm Chore</button>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem;">My Assigned Duties</h3>
+                        <table class="data-table">
+                            <thead><tr><th>Task</th><th>Deadline</th><th>Timer</th><th>Status</th></tr></thead>
+                            <tbody id="myTasksTable"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 0.35rem;">Submit Photo Evidence</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                            Select your assigned chore and upload up to five photos or capture them with your camera. Your timer continues running until majority approval.
+                        </p>
+                        <form onsubmit="submitPhotoProof(event)">
+                            <div class="form-group">
+                                <label>Select Task</label>
+                                <select id="proofTaskSelect" class="form-control"></select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Photo Evidence <span style="color: var(--danger-text);">*</span></label>
+                                <div class="evidence-actions">
+                                    <button type="button" id="uploadPhotosButton" class="btn-outline" onclick="triggerUpload()">&#128193; Upload Photos</button>
+                                    <button type="button" id="takePictureButton" class="btn-outline" onclick="openCamera()">&#128247; Take Picture</button>
+                                </div>
+
+                                <input type="file" id="photoFileInput" accept="image/jpeg,image/png,image/webp" multiple style="display: none;" onchange="handleMultiplePhotos(this)">
+                                <input type="file" id="mobileCameraInput" accept="image/jpeg,image/png,image/webp" capture="environment" style="display: none;" onchange="handleMultiplePhotos(this)">
+                                <input type="file" id="changePhotoInput" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="handleChangedPhoto(this)">
+
+                                <!-- Live Webcam Box -->
+                                <div id="cameraBox" class="camera-box hidden">
+                                    <video id="cameraVideo" autoplay playsinline></video>
+                                    <canvas id="cameraCanvas" class="hidden"></canvas>
+                                    <div style="display: flex; justify-content: center; gap: 0.6rem; margin-top: 0.65rem;">
+                                        <button type="button" class="btn-primary" onclick="capturePhoto()">&#128248; Capture Photo</button>
+                                        <button type="button" class="btn-outline" onclick="closeCamera()">Cancel</button>
+                                    </div>
+                                </div>
+
+                                <!-- Evidence Preview Box -->
+                                <div class="upload-zone">
+                                    <div id="evidenceEmptyText" style="color: var(--text-muted); font-size: 0.85rem;">
+                                        No photo attached yet. Choose <strong>Upload Photos</strong> or <strong>Take Picture</strong> above.
+                                    </div>
+                                    <div id="evidencePreviewContainer" class="hidden">
+                                        <div id="evidencePreviewImg" class="evidence-grid" aria-label="Selected photos"></div>
+                                        <div class="evidence-footer">
+                                            <span id="photoFileName" aria-live="polite" class="evidence-count"></span>
+                                            <div class="evidence-footer-actions">
+                                                <button type="button" id="addEvidencePhotoButton" class="btn-primary" onclick="triggerUpload()">+ Add Photos</button>
+                                                <button type="button" class="btn-danger-outline" onclick="clearEvidence()">Remove All</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Dormmate Notes (Optional)</label>
+                                <textarea id="proofNoteInput" rows="2" class="form-control" placeholder="e.g., Finished cleaning and wiped down surfaces."></textarea>
+                            </div>
+                            <button type="submit" id="submitProofBtn" class="btn-primary" style="width: 100%;">Submit Photo Proof &amp; Notify Dormmates</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE: ROTATIONAL SCHEDULE -->
+            <section id="page-schedule" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h1>Rotational Schedule</h1>
+                        <p>Preview a complete chore rotation and simulate the next weekly assignment.</p>
+                    </div>
+                    <button type="button" id="simulateRotationButton" class="btn-primary" onclick="simulateRotation()">&#x21BB; Simulate Next Week Rotation</button>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 0.35rem;">Weekly Rotation Matrix</h3>
+                    <p id="rotationSummary" class="rotation-summary" aria-live="polite"></p>
+                    <div class="rotation-table-scroll" tabindex="0" role="region" aria-label="Weekly rotation schedule">
+                        <table class="data-table rotation-table">
+                            <thead>
+                                <tr id="rotationMatrixHead">
+                                    <th scope="col">Chore</th>
+                                    <th scope="col">Cycle 1 (Current)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rotationMatrixBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE: DORM CHORES LIST -->
+            <section id="page-chores" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h1>Dorm Chores List</h1>
+                        <p>Create and edit shared chores. Dorm admins can delete unsubmitted chores.</p>
+                    </div>
+                    <button class="btn-primary" onclick="switchPage('createchore')">+ Add Dorm Chore</button>
+                </div>
+
+                <div class="card">
+                    <table class="data-table">
+                        <thead><tr><th>Chore Name</th><th>Shared Area</th><th>Assignee</th><th>Deadline</th><th>Timer</th><th>Actions</th></tr></thead>
+                        <tbody id="choresManageTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- PAGE: CREATE CHORE -->
+            <section id="page-createchore" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h1>Create Rotational Chore &amp; Deadline</h1>
+                        <p>Assign tasks with a strict deadline. Changes sync immediately to all dormmates in this dorm.</p>
+                    </div>
+                </div>
+
+                <div class="card" style="max-width: 680px;">
+                    <form onsubmit="addNewChore(event)">
+                        <div class="form-group">
+                            <label>Chore Name</label>
+                            <input id="newChoreTitle" class="form-control" placeholder="e.g., Sanitize Microwave &amp; Fridge" required>
+                        </div>
+                        <div class="grid-equal">
+                            <div class="form-group">
+                                <label>Shared Area</label>
+                                <select id="newChoreArea" class="form-control" onchange="toggleCustomAreaInput()"></select>
+                                <div id="customAreaBox" class="custom-area-box hidden">
+                                    <label style="font-size: 0.78rem; color: var(--primary);">New Part of House / Dorm</label>
+                                    <div style="display: flex; gap: 0.45rem;">
+                                        <input id="customAreaInput" class="form-control" placeholder="e.g., Balcony, Laundry Area">
+                                        <button type="button" class="btn-primary" style="padding: 0.45rem 0.85rem;" onclick="saveCustomArea()">Add</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Assign To (Current Cycle)</label>
+                                <select id="newChoreAssignee" class="form-control"></select>
+                            </div>
+                        </div>
+
+                        <div class="grid-equal">
+                            <div class="form-group">
+                                <label>Deadline Time (Today Only) <span style="color: var(--danger-text);">*</span></label>
+                                <input type="time" id="newChoreDeadlineTime" class="form-control" required>
+                                <small id="todayDateHint" style="color: var(--text-muted); font-size: 0.76rem; display: block; margin-top: 0.25rem;"></small>
+                            </div>
+                            <div class="form-group">
+                                <label>Frequency</label>
+                                <select id="newChoreFreq" class="form-control">
+                                    <option>Weekly Auto-Rotate</option>
+                                    <option>Daily Rotation</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="customAreasListWrap" class="hidden" style="margin-bottom: 1rem;">
+                            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Custom Areas Added:</div>
+                            <div id="customAreasChips" class="area-chips"></div>
+                        </div>
+
+                        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1rem;">
+                            <button type="button" class="btn-outline" onclick="switchPage('chores')">Cancel</button>
+                            <button type="submit" class="btn-primary">Save &amp; Start Timer &rarr;</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- PAGE: TASK VERIFICATION (MAJORITY VOTE) -->
+            <section id="page-verify" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h1>Task Verification &amp; Majority Vote</h1>
+                        <p>A majority of dormmates must vote to approve submitted photo evidence before the task timer stops.</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem;">Submitted Chores Queue</h3>
+                        <div id="verifyQueueList" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+                    </div>
+
+                    <div class="card" id="verifyDetailPanel"></div>
+                </div>
+            </section>
+
+            <!-- PAGE: DORMMATES & BEDS -->
+            <section id="page-members" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h1>Dormmates &amp; Beds</h1>
+                        <p><strong id="membersRoomLabel"></strong>. Dormmates join using the invite code in Dorm Settings.</p>
+                    </div>
+                </div>
+
+                <div class="grid-3" id="membersGrid"></div>
+            </section>
+
+            <!-- PAGE: TASK HISTORY -->
+            <section id="page-history" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h1>Task History &amp; Rotation Logs</h1>
+                        <p>Complete audit trail of majority-approved chores and dormmate fairness breakdown.</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <table class="data-table">
+                            <thead><tr><th>Chore Name</th><th>Completed By</th><th>Approval Votes</th><th>Timestamp</th><th>Status</th></tr></thead>
+                            <tbody id="historyTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem;">Fairness &amp; Completion Breakdown</h3>
+                        <div id="fairnessBars"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE: DORM SETTINGS -->
+            <section id="page-settings" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h1>Dorm Settings</h1>
+                        <p>Manage your account security and share your dorm invite code.</p>
+                    </div>
+                </div>
+
+                <div class="grid-equal">
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem;">Account &amp; Security</h3>
+                        <dl class="settings-detail-list">
+                            <div><dt>Registered Email</dt><dd id="settingsAccountEmail"></dd></div>
+                            <div><dt>Account Role</dt><dd id="settingsAccountRole"></dd></div>
+                        </dl>
+                        <div class="settings-security">
+                            <strong>Password</strong>
+                            <p>Reset your password with a 6-digit code sent to your registered email.</p>
+                            <button type="button" class="btn-outline" onclick="resetPasswordFlow()">Reset Password</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem;">Dorm Details &amp; Invite Code</h3>
+                        <div class="form-group"><label>Dormitory / Unit Name</label><input id="settingsHallName" class="form-control" value="" readonly></div>
+                        <div class="form-group"><label>Dorm Number</label><input id="settingsRoomName" class="form-control" value="" readonly></div>
+                        <div style="background: var(--bg-main); border: 1px dashed var(--border-color); border-radius: 12px; padding: 1.25rem; margin-top: 1rem;">
+                            <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Dorm Invite Code</div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem;">
+                                <span id="settingsInviteCode" style="font-size: 1.75rem; font-weight: 800; letter-spacing: 0.08em;"></span>
+                                <button class="btn-primary" onclick="copyInviteCode()">Copy Code</button>
+                            </div>
+                            <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem;">
+                                Share this invite code so dormmates can join and sync with this dorm.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<dialog id="memberDialog" class="edit-dialog"><form onsubmit="saveDormmateEdit(event)"><h2>Edit Dormmate</h2><div class="form-group"><label for="editMemberName">Full Name</label><input id="editMemberName" type="text" class="form-control" required></div><div class="form-group"><label for="editMemberNickname">Nickname</label><input id="editMemberNickname" type="text" class="form-control" required></div><div class="form-group"><label for="editMemberBed">Bed Assignment</label><input id="editMemberBed" type="text" class="form-control" required></div><p class="dialog-error" id="memberDialogError" role="alert"></p><div class="dialog-actions"><button type="button" class="btn-outline" onclick="this.closest('dialog').close()">Cancel</button><button type="submit" class="btn-primary">Save Changes</button></div></form></dialog>
+<dialog id="choreDialog" class="edit-dialog"><form onsubmit="saveChoreEdit(event)"><h2>Edit Chore</h2><div class="form-group"><label for="editChoreTitle">Chore Name</label><input id="editChoreTitle" type="text" class="form-control" required></div><div class="form-group"><label for="editChoreArea">Shared Area</label><input id="editChoreArea" type="text" class="form-control" required></div><div class="form-group"><label for="editChoreAssignee">Assign To (Current Cycle)</label><select id="editChoreAssignee" class="form-control" required></select></div><div class="form-group"><label for="editChoreTime">Deadline Time (Today Only)</label><input id="editChoreTime" type="time" class="form-control" required></div><div class="form-group"><label for="editChoreFreq">Frequency</label><select id="editChoreFreq" class="form-control"><option>Weekly Auto-Rotate</option><option>Daily Rotation</option></select></div><p class="dialog-error" id="choreDialogError" role="alert"></p><div class="dialog-actions"><button type="button" class="btn-outline" onclick="this.closest('dialog').close()">Cancel</button><button type="submit" class="btn-primary">Save Changes</button></div></form></dialog>
+<dialog id="resetDialog" class="edit-dialog"><form onsubmit="submitReset(event)"><h2>Reset Password</h2><p>Enter your registered email to receive a 6-digit verification code. Wait 30 seconds before requesting another code.</p><div class="form-group"><label for="resetEmail">Registered Email</label><input id="resetEmail" type="email" class="form-control" required></div><button type="button" class="btn-outline" onclick="sendResetCode()">Send Reset Code</button><div class="form-group"><label for="resetCode">6-digit Email Verification Code</label><input id="resetCode" type="text" class="form-control" required autocomplete="one-time-code" inputmode="numeric" minlength="6" maxlength="6" pattern="[0-9]{6}" title="Enter exactly 6 digits" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g, '').slice(0,6)"></div><div class="form-group"><label for="resetPassword">New Password</label><input id="resetPassword" type="password" class="form-control" required autocomplete="new-password"></div><div class="form-group"><label for="resetConfirm">Confirm New Password</label><input id="resetConfirm" type="password" class="form-control" required autocomplete="new-password"></div><p>At least 8 characters, uppercase, lowercase, number and special character.</p><p class="dialog-error" id="resetDialogError" role="status" aria-live="polite"></p><div class="dialog-actions"><button type="button" class="btn-outline" onclick="this.closest('dialog').close()">Cancel</button><button type="submit" class="btn-primary">Reset Password</button></div></form></dialog>
+@section Scripts {
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            clearLoginFields();
+            await refreshAntiforgeryToken();
+            const response = await fetch("/Account/Me", { cache: 'no-store' });
+            if (response.ok) await restoreAccount(await response.json());
+            const params = new URLSearchParams(window.location.search);
+            const tab = params.get('tab');
+            if (tab && activeRoomId) {
+                switchPage(tab);
+            }
+        });
+    </script>
+}
