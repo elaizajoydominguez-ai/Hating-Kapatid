@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Hating_Kapatid</RootNamespace>
+    <UserSecretsId>ebb3bba2-42e9-49a8-8281-b05b70098d6c</UserSecretsId>
   </PropertyGroup>
 
 </Project>
