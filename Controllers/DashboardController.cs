@@ -1,5 +1,4 @@
-﻿using Hating_Kapatid.Models;
-using HatingKapatid.Models;
+﻿using HatingKapatid.Models;
 using HatingKapatid.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
